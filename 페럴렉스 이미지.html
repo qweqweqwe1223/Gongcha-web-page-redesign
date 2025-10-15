@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+  <div class="container">
+  <img src="source/img/franchise_bg.png" class="parallax-img">
+</div>
+
+<style>
+  .container {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .parallax-img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease-out;
+    will-change: transform;
+  }
+</style>
+
+<script>
+  const img = document.querySelector('.parallax-img');
+  const strength = 40; // 이동 강도 (클수록 많이 움직임)
+
+  document.addEventListener('mousemove', (e) => {
+    const { innerWidth, innerHeight } = window;
+    const x = (e.clientX - innerWidth / 2) / innerWidth * strength;
+    const y = (e.clientY - innerHeight / 2) / innerHeight * strength;
+
+    img.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+  });
+</script>
+</body>
+</html>

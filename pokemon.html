@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>포켓몬 스타팅 랜덤뽑기</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      text-align: center;
+      padding: 50px;
+      background-color: #f2f2f2;
+    }
+    h1 {
+      color: #333;
+    }
+    button {
+      padding: 12px 24px;
+      font-size: 16px;
+      margin: 5px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #pickBtn {
+      background-color: #ffcb05;
+    }
+    #pickBtn:hover {
+      background-color: #f0b800;
+    }
+    #pickBtn:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+    #resetBtn {
+      background-color: #ccc;
+    }
+    #resetBtn:hover {
+      background-color: #bbb;
+    }
+    .result {
+      margin-top: 30px;
+      font-size: 24px;
+      font-weight: bold;
+      color: #0075BE;
+    }
+    img {
+      margin: 20px auto 0;
+      width: 300px;
+      height: auto;
+    }
+    .log {
+      margin-top: 40px;
+      padding: 20px;
+      background-color: #fff;
+      border-radius: 10px;
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .log-title {
+      font-size: 18px;
+      margin-bottom: 10px;
+      color: #444;
+    }
+    .log-item {
+      margin: 5px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>⭐ 포켓몬 스타팅 랜덤뽑기 ⭐</h1>
+  <button onclick="pickStarter()" id="pickBtn">뽑기! (남은 기회: <span id="leftCount">3</span>)</button>
+  <button onclick="resetAll()" id="resetBtn">초기화</button>
+  
+  <div class="result" id="resultText"></div>
+  <img id="pokemonImg" src="" alt="" style="display:none;">
+
+  <div class="log">
+    <div class="log-title">🎲 뽑기 로그</div>
+    <div id="logList"></div>
+  </div>
+
+  <script>
+    const starters = [
+      { name: '이상해씨', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/001.png' },
+      { name: '파이리', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/004.png' },
+      { name: '꼬부기', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/007.png' },
+      { name: '치코리타', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/152.png' },
+      { name: '브케인', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/155.png' },
+      { name: '리아코', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/158.png' },
+      { name: '나무지기', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/252.png' },
+      { name: '아차모', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/255.png' },
+      { name: '물짱이', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/258.png' },
+      { name: '모부기', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/387.png' },
+      { name: '불꽃숭이', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/390.png' },
+      { name: '팽도리', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/393.png' },
+      { name: '주리비얀', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/495.png' },
+      { name: '뚜꾸리', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/498.png' },
+      { name: '수댕이', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/501.png' },
+      { name: '도치마론', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/650.png' },
+      { name: '푸호꼬', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/653.png' },
+      { name: '개구마르', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/656.png' },
+      { name: '나몰빼미', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/722.png' },
+      { name: '냐오불', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/725.png' },
+      { name: '누리공', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/728.png' },
+      { name: '흥나숭', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/810.png' },
+      { name: '염버니', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/813.png' },
+      { name: '울머기', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/816.png' },
+      { name: '나오하', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/906.png' },
+      { name: '뜨아거', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/909.png' },
+      { name: '꾸왁스', img: 'https://assets.pokemon.com/assets/cms2/img/pokedex/full/912.png' }
+    ];
+
+    let count = 0;
+    const maxCount = 3;
+
+    function pickStarter() {
+      if (count >= maxCount) return;
+
+      const random = starters[Math.floor(Math.random() * starters.length)];
+      document.getElementById('resultText').textContent = `${random.name} (이)가 나왔다!`;
+
+      const img = document.getElementById('pokemonImg');
+      img.src = random.img;
+      img.style.display = 'block';
+      img.alt = random.name;
+
+      count++;
+      document.getElementById('leftCount').textContent = maxCount - count;
+
+      const logItem = document.createElement('div');
+      logItem.className = 'log-item';
+      logItem.textContent = `${count}회차: ${random.name}`;
+      document.getElementById('logList').appendChild(logItem);
+
+      if (count >= maxCount) {
+        document.getElementById('pickBtn').disabled = true;
+        document.getElementById('resultText').textContent += ' (더 이상 뽑을 수 없습니다!)';
+      }
+    }
+
+    function resetAll() {
+      count = 0;
+      document.getElementById('leftCount').textContent = maxCount;
+      document.getElementById('pickBtn').disabled = false;
+      document.getElementById('resultText').textContent = '';
+      document.getElementById('pokemonImg').style.display = 'none';
+      document.getElementById('logList').innerHTML = '';
+    }
+  </script>
+
+</body>
+</html>
